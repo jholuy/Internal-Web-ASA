@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+:root {
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  margin: auto;
+}
+
+/* Custom utilities for tools management */
+@utility scrollbar-hidden {
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Status indicator styles */
+.status-dot {
+  @apply w-3 h-3 rounded-full inline-block;
+}
+
+.status-ready {
+  @apply bg-green-500;
+}
+
+.status-loan {
+  @apply bg-yellow-500;
+}
+
+.status-handover {
+  @apply bg-orange-500;
+}
+
+.status-project {
+  @apply bg-red-500;
+}
+
+.status-missing {
+  @apply bg-red-600;
+}
+
+.status-damaged {
+  @apply bg-red-700;
+}

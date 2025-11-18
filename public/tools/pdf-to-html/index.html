@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF ke HTML5 Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --border: #d7dce5;
+      --text: #1f2937;
+      --accent: #1d4ed8;
+      --accent-dark: #14348f;
+      --muted: #6b7280;
+      --success: #047857;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.5rem clamp(1rem, 5vw, 3rem);
+      background: linear-gradient(140deg, rgba(29, 78, 216, 0.95), rgba(79, 70, 229, 0.85));
+      color: white;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 4vw, 2.25rem);
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0.5rem 0 0;
+      font-size: clamp(0.95rem, 2vw, 1.05rem);
+      color: rgba(255, 255, 255, 0.85);
+      max-width: 720px;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+      gap: clamp(1.5rem, 4vw, 3rem);
+      padding: clamp(1.5rem, 5vw, 3rem);
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 40px -28px rgba(15, 23, 42, 0.35);
+      overflow: hidden;
+    }
+
+    .card header {
+      background: transparent;
+      color: inherit;
+      padding: clamp(1.25rem, 4vw, 2rem);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .card header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .card header p {
+      margin: 0.35rem 0 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .card .content {
+      padding: clamp(1.25rem, 4vw, 2rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .dropzone {
+      border: 2px dashed rgba(96, 165, 250, 0.8);
+      border-radius: 16px;
+      padding: clamp(1.5rem, 5vw, 2.5rem);
+      text-align: center;
+      background: rgba(59, 130, 246, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      transition: border-color 0.2s, background 0.2s;
+      cursor: pointer;
+    }
+
+    .dropzone.dragover {
+      border-color: rgba(59, 130, 246, 1);
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .dropzone-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: rgba(37, 99, 235, 0.15);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(37, 99, 235, 0.9);
+      font-size: 1.35rem;
+    }
+
+    .dropzone strong {
+      font-size: 1.05rem;
+    }
+
+    .dropzone span {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .control-group {
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .control {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .control label {
+      font-weight: 500;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .control.control-checkbox {
+      align-items: center;
+    }
+
+    .control.control-checkbox input[type="checkbox"] {
+      width: auto;
+      flex: initial;
+      transform: scale(1.05);
+      cursor: pointer;
+    }
+
+    .control input[type="number"],
+    .control select {
+      width: 120px;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: #f9fafb;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    button {
+      padding: 0.7rem 1.4rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 10px 20px -12px rgba(29, 78, 216, 0.7);
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      background: rgba(59, 130, 246, 0.12);
+      color: var(--accent);
+    }
+
+    button.neutral {
+      background: #f3f4f6;
+      color: var(--muted);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.75rem 1rem;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      background: rgba(59, 130, 246, 0.08);
+      color: var(--accent);
+    }
+
+    .status.success {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+    }
+
+    .status.error {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+    }
+
+    .preview {
+      background: var(--card);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      padding: clamp(1rem, 4vw, 1.75rem);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .preview .pages {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .preview .page-wrapper {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: #ffffff;
+      box-shadow: 0 18px 42px -30px rgba(15, 23, 42, 0.55);
+    }
+
+    .preview .page-wrapper .page-background {
+      display: none;
+    }
+
+    .preview .page-wrapper.with-background .page-background {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0.92;
+      filter: saturate(1.2);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .preview .page-wrapper .page-inner {
+      position: relative;
+      z-index: 1;
+      padding: clamp(1.6rem, 4vw, 2.3rem);
+      display: grid;
+      gap: 1rem;
+    }
+
+    .preview .page-wrapper.with-background .page-inner {
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px -28px rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(1px);
+    }
+
+    .preview .page-wrapper .page-header {
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #0f172a;
+    }
+
+    .preview .page-wrapper .page-text {
+      display: grid;
+      gap: 0.85rem;
+      line-height: 1.68;
+      color: var(--text);
+    }
+
+    .preview .page-wrapper .page-text p {
+      margin: 0;
+      white-space: pre-wrap;
+      font-size: 0.98rem;
+    }
+
+    .loader {
+      display: none;
+      align-items: center;
+      gap: 0.85rem;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .loader.active {
+      display: inline-flex;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 3px solid rgba(59, 130, 246, 0.25);
+      border-top-color: var(--accent);
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      max-width: 460px;
+      display: grid;
+      gap: 1rem;
+      padding: 3rem 1.5rem;
+      color: var(--muted);
+    }
+
+    .empty-state h3 {
+      margin: 0;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PDF ke HTML5 Converter</h1>
+    <p>Ubah dokumen PDF Anda menjadi halaman HTML5 responsif dengan mudah. Konten teks diekstrak menjadi paragraf terstruktur, dan Anda dapat menyematkan latar halaman untuk mempertahankan garis serta border asli.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <header>
+        <h2>Langkah 1 · Unggah PDF</h2>
+        <p>Pilih file PDF atau seret & lepas ke area di bawah ini untuk memulai.</p>
+      </header>
+      <div class="content">
+        <label class="dropzone" id="dropzone">
+          <div class="dropzone-icon">📄</div>
+          <strong>Pilih atau Drop file PDF</strong>
+          <span>File maksimal 25 MB · PDF saja</span>
+          <input type="file" id="fileInput" accept="application/pdf" hidden />
+        </label>
+
+        <div class="control-group">
+          <div class="control">
+            <label for="lineSensitivity">Sensitivitas Deteksi Baris</label>
+            <input type="number" id="lineSensitivity" min="1" max="20" step="0.5" value="6" />
+          </div>
+          <div class="control control-checkbox">
+            <label for="embedBackground">Sematkan latar halaman (menampilkan garis/border)</label>
+            <input type="checkbox" id="embedBackground" checked />
+          </div>
+          <div class="control">
+            <label for="bgColor">Warna Latar Output</label>
+            <select id="bgColor">
+              <option value="#f8fafc">Putih kebiruan (default)</option>
+              <option value="#ffffff">Putih polos</option>
+              <option value="#f1f5f9">Abu terang</option>
+              <option value="#0f172a">Hitam (mode gelap)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="convertBtn" disabled>Konversi ke HTML</button>
+          <button class="secondary" id="downloadBtn" disabled>Download HTML</button>
+          <button class="neutral" id="clearBtn" disabled>Reset</button>
+        </div>
+
+        <div class="status" id="status" hidden>
+          <span id="statusIcon">ℹ️</span>
+          <span id="statusMessage">Siap digunakan.</span>
+          <span class="loader" id="loader">
+            <span class="spinner"></span>
+            <span>Sedang memproses...</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview" id="preview">
+      <div class="empty-state" id="emptyState">
+        <div style="font-size: 3.5rem;">🧾</div>
+        <h3>Belum ada keluaran</h3>
+        <p>Setelah file PDF berhasil dikonversi, pratinjau halaman HTML akan muncul di sini. Anda juga dapat mengunduh file HTML hasil konversi.</p>
+      </div>
+      <div class="pages" id="pages"></div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script>
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    } else {
+      console.error('PDF.js gagal dimuat. Periksa koneksi jaringan atau CDN.');
+    }
+
+    const fileInput = document.getElementById('fileInput');
+    const dropzone = document.getElementById('dropzone');
+    const convertBtn = document.getElementById('convertBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const statusBox = document.getElementById('status');
+    const statusMessage = document.getElementById('statusMessage');
+    const statusIcon = document.getElementById('statusIcon');
+    const loader = document.getElementById('loader');
+    const pagesContainer = document.getElementById('pages');
+    const emptyState = document.getElementById('emptyState');
+    const lineSensitivityInput = document.getElementById('lineSensitivity');
+    const embedBackgroundInput = document.getElementById('embedBackground');
+    const bgColorSelect = document.getElementById('bgColor');
+
+    let selectedFile = null;
+    let htmlResult = '';
+
+    const escapeHtml = (value = '') => String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    const resetUI = () => {
+      pagesContainer.innerHTML = '';
+      htmlResult = '';
+      downloadBtn.disabled = true;
+      convertBtn.disabled = !selectedFile;
+      clearBtn.disabled = !selectedFile;
+      emptyState.style.display = selectedFile ? 'none' : 'grid';
+      updateStatus('Silakan pilih file PDF untuk mulai mengonversi konten teks menjadi HTML.', 'ℹ️', 'info');
+    };
+
+    const updateStatus = (message, icon = 'ℹ️', tone = 'info') => {
+      statusBox.hidden = false;
+      statusMessage.textContent = message;
+      statusIcon.textContent = icon;
+      statusBox.classList.remove('success', 'error');
+      if (tone === 'success') statusBox.classList.add('success');
+      if (tone === 'error') statusBox.classList.add('error');
+    };
+
+    const setLoading = (isLoading) => {
+      convertBtn.disabled = isLoading || !selectedFile;
+      clearBtn.disabled = isLoading;
+      downloadBtn.disabled = isLoading || !htmlResult;
+      loader.classList.toggle('active', isLoading);
+    };
+
+    const handleFileSelection = (file) => {
+      if (!file) return;
+      if (file.type !== 'application/pdf') {
+        updateStatus('File harus berformat PDF.', '⛔', 'error');
+        return;
+      }
+      if (file.size > 25 * 1024 * 1024) {
+        updateStatus('Ukuran file maksimal 25 MB.', '⛔', 'error');
+        return;
+      }
+      selectedFile = file;
+      updateStatus(`File terpilih: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB). Klik "Konversi" untuk mengekstrak teks ke HTML.`, '✅', 'success');
+      convertBtn.disabled = false;
+      clearBtn.disabled = false;
+      emptyState.style.display = 'none';
+    };
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (event) => {
+      event.preventDefault();
+      dropzone.classList.remove('dragover');
+      const file = event.dataTransfer.files[0];
+      handleFileSelection(file);
+      fileInput.files = event.dataTransfer.files;
+    });
+    fileInput.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      handleFileSelection(file);
+    });
+
+    clearBtn.addEventListener('click', () => {
+      selectedFile = null;
+      fileInput.value = '';
+      pagesContainer.innerHTML = '';
+      emptyState.style.display = 'grid';
+      updateStatus('Semua data telah direset. Unggah PDF baru untuk memulai.', '♻️', 'info');
+      resetUI();
+    });
+
+    const buildHtmlTemplate = (pageHtmlSegments, options) => {
+      const { filename, pageCount, background } = options;
+      const createdAt = new Date().toLocaleString('id-ID');
+
+      return `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hasil Konversi ${filename}</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Inter', Arial, sans-serif;
+      background: ${background};
+      color: #0f172a;
+      line-height: 1.5;
+    }
+    .wrapper {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: clamp(1.25rem, 4vw, 2.75rem);
+      display: grid;
+      gap: 1.5rem;
+    }
+    header {
+      text-align: center;
+      padding: 1.5rem;
+      border-radius: 18px;
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 4vw, 2.3rem);
+    }
+    header p {
+      margin: 0.35rem 0 0;
+      color: #475569;
+    }
+    .pages {
+      display: grid;
+      gap: 1.75rem;
+    }
+    .page {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #ffffff;
+      box-shadow: 0 20px 45px -35px rgba(15, 23, 42, 0.65);
+    }
+    .page .page-background {
+      display: none;
+    }
+    .page.with-background .page-background {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0.92;
+      filter: saturate(1.2);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .page .page-inner {
+      position: relative;
+      z-index: 1;
+      padding: clamp(1.6rem, 4vw, 2.3rem);
+      display: grid;
+      gap: 1.05rem;
+    }
+    .page.with-background .page-inner {
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px -28px rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(1px);
+    }
+    .page .page-header {
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #0f172a;
+    }
+    .page .page-text {
+      display: grid;
+      gap: 0.85rem;
+      line-height: 1.68;
+      color: #1f2937;
+    }
+    .page .page-text p {
+      margin: 0;
+      white-space: pre-wrap;
+    }
+    footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 0.9rem;
+      padding: 1rem 0 2rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <h1>Hasil Konversi PDF → HTML5</h1>
+      <p>File: ${filename} · ${pageCount} halaman · Dibuat ${createdAt}</p>
+    </header>
+    <main class="pages">
+      ${pageHtmlSegments.join('\n      ')}
+    </main>
+    <footer>
+      Dibuat otomatis menggunakan PDF → HTML5 Converter.
+    </footer>
+  </div>
+</body>
+</html>`;
+    };
+
+    const convertPdfToHtml = async () => {
+      if (!selectedFile) return;
+      try {
+        setLoading(true);
+        updateStatus('Memproses PDF, mohon tunggu...', '⏳', 'info');
+        pagesContainer.innerHTML = '';
+        htmlResult = '';
+
+        const fileReader = new FileReader();
+        const arrayBuffer = await new Promise((resolve, reject) => {
+          fileReader.onload = () => resolve(fileReader.result);
+          fileReader.onerror = () => reject(new Error('Gagal membaca file PDF.'));
+          fileReader.readAsArrayBuffer(selectedFile);
+        });
+
+        const lineSensitivity = parseFloat(lineSensitivityInput.value) || 6;
+  const embedBackground = !!(embedBackgroundInput && embedBackgroundInput.checked);
+  const background = bgColorSelect.value || '#f8fafc';
+  const renderScale = embedBackground ? 1.8 : 1.0;
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+        const pageSegments = [];
+
+        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+          updateStatus(`Memproses halaman ${pageNumber} dari ${pdf.numPages}...`, '🛠️', 'info');
+          const page = await pdf.getPage(pageNumber);
+          let backgroundDataUrl = '';
+
+          if (embedBackground) {
+            const viewport = page.getViewport({ scale: renderScale });
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            const context = canvas.getContext('2d');
+            await page.render({ canvasContext: context, viewport }).promise;
+            backgroundDataUrl = canvas.toDataURL('image/png');
+            canvas.width = 0;
+            canvas.height = 0;
+            canvas.remove();
+          }
+
+          const textContent = await page.getTextContent({ disableCombineTextItems: false });
+
+          const lines = [];
+          let currentLine = [];
+          let lastY = null;
+          const yTolerance = Math.max(2, lineSensitivity);
+
+          textContent.items.forEach((item) => {
+            const rawText = item.str;
+            const normalized = rawText.replace(/\s+/g, ' ').trim();
+            if (!normalized) {
+              return;
+            }
+
+            const transform = item.transform || [];
+            const y = typeof transform[5] === 'number' ? transform[5] : lastY;
+
+            if (lastY !== null && typeof y === 'number') {
+              const deltaY = Math.abs(y - lastY);
+              if (deltaY > yTolerance || item.hasEOL) {
+                if (currentLine.length) {
+                  const lineText = currentLine.join(' ').replace(/\s{2,}/g, ' ').trim();
+                  if (lineText) lines.push(lineText);
+                }
+                currentLine = [];
+              }
+            }
+
+            currentLine.push(normalized);
+            lastY = typeof y === 'number' ? y : lastY;
+
+            if (item.hasEOL) {
+              if (currentLine.length) {
+                const lineText = currentLine.join(' ').replace(/\s{2,}/g, ' ').trim();
+                if (lineText) lines.push(lineText);
+              }
+              currentLine = [];
+              lastY = null;
+            }
+          });
+
+          if (currentLine.length) {
+            const lineText = currentLine.join(' ').replace(/\s{2,}/g, ' ').trim();
+            if (lineText) lines.push(lineText);
+          }
+
+          const hasDetectedText = lines.length > 0;
+          const pageHtml = hasDetectedText
+            ? lines.map((line) => `<p>${escapeHtml(line)}</p>`).join('\n            ')
+            : '<p><em>Tidak ada teks terdeteksi pada halaman ini.</em></p>';
+
+          const includeBackground = embedBackground && backgroundDataUrl;
+          const pageBackgroundMarkup = includeBackground
+            ? `<img class="page-background" src="${backgroundDataUrl}" alt="Latar halaman ${pageNumber}" loading="lazy" decoding="async" />`
+            : '';
+          const pageClass = includeBackground ? 'page with-background' : 'page';
+
+          const pageFragment = `
+        <section class="${pageClass}">
+          ${pageBackgroundMarkup}
+          <div class="page-inner">
+            <div class="page-header">Halaman ${pageNumber}</div>
+            <div class="page-text">
+              ${pageHtml}
+            </div>
+          </div>
+        </section>`;
+
+          pageSegments.push(pageFragment);
+
+          const previewWrapper = document.createElement('div');
+          previewWrapper.className = 'page-wrapper';
+          if (includeBackground) {
+            previewWrapper.classList.add('with-background');
+            const backgroundImg = document.createElement('img');
+            backgroundImg.className = 'page-background';
+            backgroundImg.src = backgroundDataUrl;
+            backgroundImg.alt = `Latar halaman ${pageNumber}`;
+            backgroundImg.loading = 'lazy';
+            backgroundImg.decoding = 'async';
+            previewWrapper.appendChild(backgroundImg);
+          }
+
+          const pageInner = document.createElement('div');
+          pageInner.className = 'page-inner';
+
+          const headerEl = document.createElement('div');
+          headerEl.className = 'page-header';
+          headerEl.textContent = `Halaman ${pageNumber}`;
+
+          const textContainer = document.createElement('div');
+          textContainer.className = 'page-text';
+
+          if (hasDetectedText) {
+            lines.forEach((line) => {
+              const paragraph = document.createElement('p');
+              paragraph.textContent = line;
+              textContainer.appendChild(paragraph);
+            });
+          } else {
+            const paragraph = document.createElement('p');
+            paragraph.innerHTML = '<em>Tidak ada teks terdeteksi pada halaman ini.</em>';
+            textContainer.appendChild(paragraph);
+          }
+
+          pageInner.appendChild(headerEl);
+          pageInner.appendChild(textContainer);
+          previewWrapper.appendChild(pageInner);
+          pagesContainer.appendChild(previewWrapper);
+        }
+
+        htmlResult = buildHtmlTemplate(pageSegments, {
+          filename: selectedFile.name,
+          pageCount: pdf.numPages,
+          background,
+        });
+
+    downloadBtn.disabled = false;
+    updateStatus(`Berhasil dikonversi ke HTML teks (${pdf.numPages} halaman). Klik "Download HTML" untuk menyimpan.`, '✅', 'success');
+      } catch (error) {
+        console.error(error);
+        updateStatus(`Gagal mengonversi PDF: ${error.message}`, '⛔', 'error');
+        htmlResult = '';
+        downloadBtn.disabled = true;
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    convertBtn.addEventListener('click', convertPdfToHtml);
+
+    downloadBtn.addEventListener('click', () => {
+      if (!htmlResult) return;
+      const blob = new Blob([htmlResult], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const baseName = selectedFile ? selectedFile.name.replace(/\.pdf$/i, '') : 'hasil-konversi';
+      link.href = url;
+      link.download = `${baseName}-converted.html`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
+
+    resetUI();
+  </script>
+</body>
+</html>
